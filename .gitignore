@@ -1,0 +1,8 @@
+.DS_Store
+.vscode/
+.idea/
+.env
+.env.*
+.openai/
+node_modules/
+mobile-test.html
