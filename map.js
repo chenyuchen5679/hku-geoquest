@@ -44,19 +44,39 @@ function gestures(el, {start,drag,zoom,tap}) {
   };
   el.onwheel=e=>{e.preventDefault();zoom(Math.exp(-clamp(e.deltaY,-100,100)*.0035),...point(e))};
 }
+// Coordinates are in the same north-up metre grid as the survey points.
+// The last two values indicate the minimum display scale and road angle.
 const labels=[
-  [161,243,'百周年校园','district'],[581,232,'本部校园','district'],
-  [304,258,'大学街','road',9],[534,427,'大学道','road',6],[720,133,'般咸道','road',-12],
-  [292,157,'薄扶林道','road',22],[192,111,'C1','station'],[408,243,'A2','station'],
-  [625,179,'东闸','gate'],[170,156,'百周年闸','gate'],[555,240,'中山广场','detail'],
-  [198,223,'CPD','detail'],[580,299,'荷花池','detail'],[710,306,'月明泉','detail'],
-  [400,222,'A1','station-detail']
+  [192,112,'C1','station'],[409,227,'A2','station'],
+  [312,242.6,'大学街','walkway'],[164,219,'百周年校园','district'],[604,222,'本部校园','district'],
+  [344,300,'大学道','road',1.18,7],[278,184,'薄扶林道','road',0,27],
+  [720,139,'般咸道','road',0,-10],[548,429,'大学道','road',0,3],
+  [620,176,'东闸','gate',.78],[170,155,'百周年闸','gate',.85],[443,162,'西闸','gate',1.2],
+  [372,233,'仲贤路','road',2.2,4],[360,220,'薄扶林道','road',2.8,2],
+  [566,234,'中山广场','detail',1.85],[588,299,'荷花池','detail',1.5],
+  [710,306,'月明泉','detail',1.65],[417,333,'大学道','road',2.75,42]
 ];
+const landmarks=[
+  [377,279,'黄克竞楼',.9],[516,223,'图书馆总馆',.86],[195,258,'赛马会教学楼',1],
+  [277,268,'周亦卿楼',1.12],[322,258,'综合大楼',1.28],[446,208,'嘉道理楼',1.45],
+  [513,298,'许爱周科学馆',1.42],[518,267,'总馆旧翼',2.45],
+  [520,160,'本部大楼',1.05],[167,199,'逸夫教学楼',1.1],[100,243,'郑裕彤教学楼',1.3],
+  [202,228,'智华馆',1.25],[648,197,'冯平山楼',1.1],[654,348,'明华综合大楼',1],
+  [715,328,'仪礼堂',1.15],[582,254,'钮鲁诗楼',1.3],[645,240,'梁銶琚楼',1.4],
+  [487,389,'研究生堂',1.15],[545,100,'孔庆荧楼',1.35],[722,351,'梅堂',1.55],
+  [727,255,'庄月明物理楼',1.65],[648,305,'庄月明文娱中心',1.52],[719,286,'庄月明化学楼',2.1]
+];
+// Draw the actual SVG paths on every zoom. A local file uses an image because
+// some browsers block external SVG fragments when launched from the filesystem.
+const mapArt=location.protocol==='file:'
+  ? '<image width="850" height="500" href="assets/campus.svg"/>'
+  : '<use href="assets/campus.svg?v=2#campus"/>';
 const mtr='<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="13" fill="#af2038"/><path stroke="white" stroke-width="2" d="M13 3v20M6 6c0 9 14 5 14 14M20 6c0 9-14 5-14 14"/></svg>';
 const pin = (x,y,truth)=>'<div class="marker '+(truth?'true':'')+'" style="left:'+x+'px;top:'+y+'px"><svg viewBox="0 0 32 42"><path d="M16 40C12 34 2 26 2 16a14 14 0 0 1 28 0c0 10-10 18-14 24Z"/><circle cx="16" cy="16" r="5" style="fill:'+(truth?'white':'#163129')+';stroke:none"/></svg></div>';
 class CampusMap {
   constructor(root,select,expand) {
-    root.innerHTML='<div class="map-view" tabindex="0" aria-label="校园地图，方向键移动标记，加减键缩放"><div class="paper-map"></div><div class="layer"></div></div>'+
+    root.innerHTML='<div class="map-view" tabindex="0" aria-label="校园地图，方向键移动标记，加减键缩放"><svg class="paper-map" aria-hidden="true" preserveAspectRatio="none">'+mapArt+'</svg><div class="layer"></div></div>'+
+    (expand?'<button class="street-toggle" type="button" aria-pressed="false">'+icon('map')+'大学街详图</button>':'')+
     '<div class="compass">N<svg viewBox="0 0 28 32" stroke="none"><path fill="#da423a" d="M14 1 7 19l7-4 7 4Z"/><path fill="#304641" d="m14 30-7-11 7-4 7 4Z"/></svg></div>'+
     '<div class="map-zoom">'+button('in','放大地图','plus')+button('out','缩小地图','minus')+'</div>'+
     button('map-home','重置地图','focus')+(expand?button('map-expand','展开地图','expand'):'')+
@@ -66,12 +86,22 @@ class CampusMap {
     this.home=get('.map-home');this.scale=get('.scale');this.plus=get('.in');this.minus=get('.out');
     this.select=select;
     this.expand=get('.map-expand');
-    if(expand) this.expand.onclick=expand;
+    this.shortcut=get('.street-toggle');
+    if(expand){
+      this.expand.onclick=expand;
+      this.shortcut.onclick=()=>{
+        if(this.street){this.reset();return}
+        if(!root.closest('.expanded'))expand();
+        this.useStreet(true);
+        this.fitStreet();
+        this.draw();
+      };
+    }
     this.plus.onclick=()=>this.zoom(1.55);
     this.minus.onclick=()=>this.zoom(1/1.55);
     this.home.onclick=()=>this.reset();
     gestures(this.view,{
-      drag:(dx,dy)=>{this.cx-=dx/this.s;this.cy-=dy/this.s;this.draw()},
+      drag:(dx,dy)=>{this.fitted=false;this.cx-=dx/this.s;this.cy-=dy/this.s;this.draw()},
       zoom:(k,x,y)=>this.zoom(k,x,y),
       tap:(x,y)=>this.put((x-this.tx)/this.s,(y-this.ty)/this.s)
     });
@@ -86,17 +116,37 @@ class CampusMap {
       } else return;
       e.preventDefault();
     };
-    this.obs=new ResizeObserver(()=>this.draw());this.obs.observe(root);this.reset();
+    this.obs=new ResizeObserver(()=>{
+      if(this.street && this.fitted)this.fitStreet();
+      this.draw();
+    });
+    this.obs.observe(root);this.reset();
   }
-  reset(){this.cx=W/2;this.cy=H/2;this.z=1;this.draw()}
+  useStreet(on){
+    this.street=on;
+    this.fitted=on;
+    this.root.closest('.panel')?.classList.toggle('street-mode',on);
+    if(this.shortcut){
+      this.shortcut.setAttribute('aria-pressed',String(on));
+      this.shortcut.innerHTML=icon('map')+(on?'全校地图':'大学街详图');
+    }
+  }
+  fitStreet(){
+    const w=this.view.clientWidth,h=this.view.clientHeight;
+    if(!w||!h)return;
+    this.cx=365;this.cy=249;
+    this.z=clamp(Math.min(w/454,h/225)/Math.max(w/W,h/H),1,9);
+  }
+  reset(){this.useStreet(false);this.cx=W/2;this.cy=H/2;this.z=1;this.draw()}
   put(x,y,follow=false){
     if(this.truth || !this.select) return;
     this.pick={x:clamp(x,0,W),y:clamp(y,0,H)};
-    if(follow){this.cx=this.pick.x;this.cy=this.pick.y}
+    if(follow){this.fitted=false;this.cx=this.pick.x;this.cy=this.pick.y}
     this.draw();this.select(this.pick);
   }
   zoom(k,x=this.w/2,y=this.h/2){
-    const z=clamp(this.z*k,1,6);
+    this.fitted=false;
+    const z=clamp(this.z*k,1,9);
     this.cx+=(x-this.w/2)*(1-this.z/z)/this.s;
     this.cy+=(y-this.h/2)*(1-this.z/z)/this.s;
     this.z=z;this.draw();
@@ -109,28 +159,58 @@ class CampusMap {
     this.cy=clamp(this.cy,h/2/s,H-h/2/s);
     const a=this.tx=w/2-this.cx*s,b=this.ty=h/2-this.cy*s;
     const px=x=>x*s+a,py=y=>y*s+b;
-    Object.assign(this.paper.style,{width:W*s+'px',height:H*s+'px',transform:'translate('+a+'px,'+b+'px)'});
-    this.home.hidden=this.z<1.01;this.plus.disabled=this.z>=6;this.minus.disabled=this.z<=1;
+    this.paper.setAttribute('viewBox',[-a/s,-b/s,w/s,h/s].join(' '));
+    this.home.hidden=this.z<1.01;this.plus.disabled=this.z>=9;this.minus.disabled=this.z<=1;
     const scale=[100,50,25,10,5].find(n=>n*s<88)||5;
     this.scale.style.width=scale*s+'px';this.scale.textContent=scale+' m';
+    // Labels stay at a readable screen size, independent of map magnification.
+    // Reserve space for controls and pins before placing lower priority names.
+    const obstacles=[];
+    const block=(x,y,rx,ry)=>obstacles.push([x-rx,y-ry,x+rx,y+ry]);
+    const clear=(x,y,rx,ry)=>obstacles.every(([l,t,r,b])=>
+      x+rx<l || y+ry<t || x-rx>r || y-ry>b);
+    const small=w<460;
+    block(23,27,21,28);
+    if(this.shortcut&&!this.truth)block(w/2,25,57,21);
+    block(w-24,24,this.home.hidden?24:70,26);
+    block(window.matchMedia('(max-width:460px), (max-height:510px) and (orientation:landscape)').matches?22:w-28,h-64,27,43);
+    for(const point of [this.truth,this.pick])if(point)block(px(point.x),py(point.y)-18,16,21);
     let mark='';
-    for (let [x,y,name,type,angle=0] of labels) {
+    const add=(x,y,name,type,angle=0)=>{
+      const stop=type==='stop', station=type==='station';
+      const l=Math.round(px(x))+(station?11:0);
+      const t=Math.round(py(y))-(type==='walkway'?23:0);
 
-      if (type==='district' && (s>1.1 || (this.truth && s>=.78)))continue;
-      if(type==='gate' && s<.68 || type==='detail'&&s<=1.1 || type==='station-detail'&&s<1.65)continue;
-      if(type==='station-detail')type='station';
-      if(s<.37 && name==='大学街')continue;
-      if (type==='station') name=mtr+name;
-      const l=px(x),t=py(y);
-      if(this.truth&&Math.hypot(l-px(this.truth.x),t-py(this.truth.y))<36)continue;
+      const size=type==='district'?(small?14:16):small?13:14;
+      const rx=stop?11:station?21:Math.ceil(name.length*size/2)+2;
+      const ry=stop?11:10+Math.abs(Math.sin(angle*Math.PI/180))*rx;
+      if(l<rx-2||t<ry||l>w-rx+2||t>h-ry-4||!clear(l,t,rx,ry))return;
+      block(l,t,rx,ry);
+      if(station)name=mtr+name;
       mark+='<div class="map-label '+type+'" style="left:'+l+'px;top:'+t+'px;transform:translate(-50%,-50%) rotate('+angle+'deg)">'+name+'</div>';
+    };
+    if(this.street){
+      [[241.4,247.9],[407.5,257.1],[497.2,278.2]].forEach(([x,y],i)=>add(x,y,String(i+1),'stop'));
     }
-    if(this.truth && s>=.78){
-      const refs=[[525,167,'本部大楼'],[190,263,'智华馆'],[518,219,'总馆'],[643,202,'冯平山楼'],[389,295,'黄克竞楼'],[634,353,'明华综合大楼'],[748,328,'仪礼堂']];
-      for(const [x,y,name] of refs){
-        if(Math.hypot(x-this.truth.x,y-this.truth.y)<36 || (this.pick && Math.hypot(x-this.pick.x,y-this.pick.y)<36))continue;
-        mark+='<div class="map-label" style="left:'+px(x)+'px;top:'+py(y)+'px">'+name+'</div>';
-      }
+    for (const [x,y,name,type,min=0,angle=0] of labels){
+      if(s<min)continue;
+      if(type==='detail'&&this.street&&s<2.15)continue;
+      if(type==='road'&&this.street&&name==='大学道'&&s<1.6)continue;
+      if(type==='district' && (this.street||s>1.12||(this.truth&&s>.85)))continue;
+      if(type==='walkway' && s<.59)continue;
+      add(x,y,name,type,angle);
+    }
+    if(this.street && s<1.4){
+      add(374,Math.max(280,257+23/s),'黄克竞楼','building');
+      add(275,Math.max(270,248+23/s),'周亦卿楼','building');
+      add(183,251,'赛马会教学楼','building');
+      add(317,294,'大学道','road',5);
+    }
+    for (const [x,y,name,min] of landmarks){
+      if(s<min && !(this.street&&min<=1.1))continue;
+      if(this.truth&&name===this.truth.name)continue;
+      if(this.street&&s<1.4&&['黄克竞楼','周亦卿楼','赛马会教学楼'].includes(name))continue;
+      add(x,y,name,'building');
     }
     if(this.truth&&this.pick){
       const x=px(this.pick.x),y=py(this.pick.y),dx=px(this.truth.x)-x,dy=py(this.truth.y)-y;

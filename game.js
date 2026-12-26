@@ -59,6 +59,7 @@ function toggleMap(){
   if(map.truth)return;
   expanded=!expanded;panel.classList.toggle('expanded',expanded);
   $('#backdrop').hidden=!expanded;$('.scene').inert=expanded;$('header').inert=expanded;
+  if(!expanded && map.street)map.reset();
   setExpandIcon();updateGuess();map.draw();
   if(expanded)map.view.focus({preventScroll:true});
   else map.expand.focus({preventScroll:true});
@@ -137,7 +138,7 @@ $('#full').onclick=$('#credit').onclick=()=>show('校园实景','<img src="'+url
 $('#help').onclick=()=>{
   show('怎么玩？',[
     ['photo','观察校园实景','看建筑、路牌和周围环境。拖动或缩放照片，也可以打开完整照片。'],
-    ['pin','标出图中的地标','在地图上点选地标所在的位置，可以反复修改。用双指或滚轮缩放，按右上角展开地图。'],
+    ['pin','标出图中的地标','在地图上点选地标所在的位置，可以反复修改。用双指或滚轮缩放，点「大学街详图」查看沿线楼层和天桥。'],
     ['cup','越接近，得分越高','每局 5 题，每题最高 1,000 分。误差在 25 米内得满分。提示不扣分，答完可查看认路小贴士。']
   ].map(([i,t,p])=>'<div class="help-step">'+icon(i)+'<div><h3>'+t+'</h3><p>'+p+'</p></div></div>').join('')+
     '<p class="footnote">键盘操作　H 查看提示，聚焦地图后用方向键移动标记，Enter 提交，Esc 收起地图。</p>'+

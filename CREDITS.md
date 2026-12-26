@@ -25,11 +25,14 @@
 ## 地图
 
 - [OpenFreeMap](https://openfreemap.org/) · [© OpenMapTiles](https://openmaptiles.org/) · [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
-- `assets/campus.svg` 依据 OpenFreeMap 的 OpenMapTiles 矢量瓦片（14/13386/7151）绘制。提取了道路、建筑、地表和水域等要素，经过投影、简化、分层及自定义配色，添加了示意树丛。SVG 包含可复用的地理数据，按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。地图上的树木仅为装饰。
+- `assets/campus.svg` 依据 OpenFreeMap 的 OpenMapTiles 矢量瓦片（14/13386/7151）绘制。提取了道路、建筑、地表和水域等要素，路段按类型分层绘制，大学街采用命名步行线，行人平台与车道分开表示。SVG 包含可复用的地理数据，按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。双层通道为俯视示意，标号表示换层位置所在的区域。
 - 地标按[港大校园地图](https://www.maps.hku.hk/)及 OpenStreetMap 出口位置标定，为方便游戏取整至约 1 米。图上坐标是参考点，不保证米级精度。
 
 ## 找路参考
 
+- [港大百周年校园 · 大学街双层行人通道](https://centcampus.hku.hk/chi/key/map3.php.html)
+- [港大理学院 · 百周年校园步行及车行路线](https://www.scifac.hku.hk/f/upload/4624/CPD_2.37_map.pdf)
+- [港铁 · 香港大学站街道图](https://www.mtr.com.hk/archive/en/services/maps/hku.pdf)
 - [港大物业处 · 主校园及百周年校园地图](https://www.estates.hku.hk/campus-information/campus-map-transport/hku-campus-map)
 - [港大物业处 · 升降机及天桥](https://www.estates.hku.hk/campus-information/campus-accessibility/wheelchair-friendly-routes-hku-main-estate)
 - [港大物业处 · 建筑入口](https://www.estates.hku.hk/campus-information/campus-accessibility/accessible-entrances-major-buildings-main-estate)

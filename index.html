@@ -7,11 +7,11 @@
 <title>港大图寻 · HKU GeoQuest</title>
 <meta name="description" content="看实景，猜地点。用五张校园照片认识香港大学本部和百周年校园，学会在山坡、天桥和教学楼之间认路。">
 <link rel="icon" href="assets/mark.svg">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <script defer src="places.js"></script>
-<script defer src="map.js"></script>
+<script defer src="map.js?v=2"></script>
 <script defer src="rules.js"></script>
-<script defer src="game.js"></script>
+<script defer src="game.js?v=2"></script>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -63,6 +63,18 @@
   <section class="panel" id="panel" aria-label="地图猜测">
     <div class="map-side">
       <div id="map" class="map"></div>
+      <div class="key" aria-label="地图图例">
+        <span><i class="walk"></i>大学街</span><span><i class="bridge"></i>接驳天桥</span><span><i class="drive"></i>车道</span>
+      </div>
+      <section class="levels" aria-label="大学街上下层连接对照">
+        <div class="level-title"><strong>大学街怎样换层？</strong><small>从西往东 · 同一行相通</small></div>
+        <table aria-label="大学街各处的楼层">
+          <thead><tr><th>步行层</th><th><b>1</b>赛马会教学楼</th><th><b>2</b>黄克竞楼</th><th><b>3</b>总馆旁升降机</th></tr></thead>
+          <tbody><tr><th>上层</th><td>G</td><td>5/F</td><td>2/F</td></tr>
+          <tr><th>下层</th><td>LG</td><td>4/F</td><td>1/F</td></tr></tbody>
+        </table>
+        <p>港大站 A2 天桥接上层。去中山广场，可在总馆旧翼与许爱周科学馆之间搭升降机到 G 层。</p>
+      </section>
       <div class="legend" hidden><span><b class="yellow"></b>你的猜测</span><span><b class="teal"></b>地标位置</span></div>
     </div>
     <button id="guess" class="action"></button>

@@ -21,3 +21,18 @@ assert.equal(score(25),1000);
 assert(score(26)<1000);
 for(let i=1;i<=1000;i++) assert(score(i)<=score(i-1) && score(i)>=0);
 console.log('Verified '+places.length+' places, photo files, credits, map bounds and scoring.');
+
+// Keep the street tied to the surveyed bend beside A2, not a diagonal shortcut.
+const map = load('assets/campus.svg');
+const street = map.match(/<g id="university-street">([\s\S]*?)<\/g>/)?.[1];
+assert(street);
+const route = street.match(/ d="M([^"]+)"/)[1].split(' ').map(p=>p.split(',').map(Number));
+assert(route.length > 10);
+const near = ({x,y},radius) => route.some(([u,v])=> Math.hypot(x-u,y-v)<radius);
+assert(near(places.find(p=>p.id==='a2'), 16));
+assert(near({x:299,y:250}, 3));
+assert(near({x:413,y:294}, 3));
+assert(near({x:484,y:278}, 3));
+assert(map.includes('id="campus"') && map.includes('id="footbridges"'));
+assert.equal((street.match(/<circle /g) || []).length,3);
+console.log('Verified the University Street alignment, bridge layer and three connection markers.');
