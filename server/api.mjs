@@ -1,5 +1,5 @@
 // Hosted behind the Sites identity gateway. Never accept a player ID or a score from a client.
-export function gameApi({campus,food,grade,chooseFive,clock=Date.now}) {
+export function gameApi({campus,food,grade,chooseFive,clock=Date.now,trials=[]}) {
   const byId=new Map([...campus,...food].map(p=>[p.id,p]));
   const validMode=mode=>mode==='food'||mode==='campus';
   const reply=(value,status=200)=>Response.json(value,{status,headers:{
@@ -16,10 +16,17 @@ export function gameApi({campus,food,grade,chooseFive,clock=Date.now}) {
       if(request.method==='GET'&&action==='ranks'){
         const mode=url.searchParams.get('mode');
         if(!validMode(mode))return fail('mode');
+        const preview=!!trials.length&&signed;
+        const include=preview&&url.searchParams.get('trials')==='show';
         const {results}=await sql(
-          'SELECT p.nickname,b.points,b.elapsed,(p.uid=?) AS mine FROM personal_bests b JOIN players p ON b.uid=p.uid WHERE mode=? ORDER BY points DESC,elapsed,achieved,p.handle LIMIT 50',
-          signed?uid:'',mode).all();
-        return reply({rows:results});
+          "SELECT p.nickname,b.points,b.elapsed,(p.uid=?) AS mine,(p.handle LIKE '@bench/%') AS sample FROM personal_bests b JOIN players p ON b.uid=p.uid WHERE mode=? AND (?=1 OR p.handle NOT LIKE '@bench/%') ORDER BY points DESC,elapsed,sample,achieved,p.handle LIMIT 50",
+          signed?uid:'',mode,include?1:0).all();
+        for(const row of results)if(row.sample){
+          const trial=trials.find(t=>t.name===row.nickname);
+          if(trial)row.trace=trial[mode].questions.map(({id,distance,elapsed,hints,score,timeCost,hintCost})=>({id,distance,elapsed,hints,score,timeCost,hintCost}));
+        }
+        const installed=preview&&!!await sql('SELECT 1 FROM players WHERE handle=?','@bench/'+trials[0].name).first();
+        return reply({rows:results,preview,installed});
       }
       if(request.method==='GET'&&action==='me'){
         if(!signed)return reply({signed:false});
@@ -36,6 +43,20 @@ export function gameApi({campus,food,grade,chooseFive,clock=Date.now}) {
       if(raw.length>2048)return fail('payload',413);
       let body;try{body=JSON.parse(raw)}catch{return fail('payload')}
       if(!body||typeof body!=='object'||Array.isArray(body))return fail('payload');
+      // Private preview only. The client cannot supply a score, identity or question.
+      if(action==='benchmarks'&&trials.length){
+        const commands=[];
+        for(const t of trials){
+          const key='@bench/'+t.name;
+          commands.push(sql('INSERT OR IGNORE INTO players(uid,nickname,handle,created_at) VALUES(?,?,?,?)',key,t.name,key,now));
+          for(const mode of ['campus','food']){
+            commands.push(sql('INSERT OR IGNORE INTO personal_bests(uid,mode,points,elapsed,achieved) SELECT uid,?,?,?,? FROM players WHERE handle=? AND uid=?',
+              mode,t[mode].points,t[mode].elapsed,now,key,key));
+          }
+        }
+        await db.batch(commands);
+        return reply({count:trials.length});
+      }
       if(action==='profile'){
         const nick=typeof body.nickname==='string'?body.nickname.normalize('NFKC').trim():'';
         if(!/^[\p{L}\p{N}][\p{L}\p{N}_-]{1,15}$/u.test(nick))return fail('invalidName');

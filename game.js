@@ -19,6 +19,7 @@ const seconds=ms=>(ms/1000).toFixed(1)+L(' 秒','s');
 const modeName=mode=>T(mode==='food'?'美食图寻':'校园图寻');
 const map=new CampusMap($('#map'),updateGuess,toggleMap);
 function screenTo(next){
+  if(screen==='walk')CampusWalk.close();
   closeDialog();
   if(next!=='quiz'){expanded=false;map.truth=null;map.pick=null;$('.scene').inert=false;}
   screen=next;document.body.dataset.screen=next;
@@ -358,7 +359,7 @@ $('#language').onchange=e=>{
   translate();map.localize();
   if(screen==='home')home();
   else{questionLabels();map.draw()}
-  accountLabel();
+  accountLabel();previewLabel();
 };
 
 // An unconfigured static copy never contacts the private player service.
@@ -429,22 +430,55 @@ async function account(mode='campus'){
     };
   }catch(e){if(loading.isConnected)networkError(e,()=>account(mode))}
 }
+let showTrials=true;
+try{showTrials=localStorage.getItem('geoquest.tests')!=='off'}catch{}
+function breakdown(row,mode){
+  const sum=k=>row.trace.reduce((v,q)=>v+q[k],0);
+  const alt=q=>Math.max(0,Math.round(1000*Math.exp(-Math.max(q.distance-15,0)/130))-q.timeCost-q.hintCost);
+  const total=row.trace.reduce((v,q)=>v+alt(q),0);
+  const list=mode==='food'?FOOD:PLACES;
+  show(L('测试记录','Test record')+' · '+row.nickname,
+    '<p class="muted">'+modeName(mode)+' · '+L('固定题组，模拟落点和用时。右列只调整满分半径，未更改榜单分数。','Fixed questions with simulated pins and times. The 15 m column is a comparison only.')+'</p>'+
+    '<div class="trialGrid"><b>'+L('地点','Target')+'</b><b>'+L('误差','Error')+'</b><b>'+L('用时','Time')+'</b><b>'+L('提示','Hints')+'</b><b>25 m</b><b>15 m</b>'+
+    row.trace.map(q=>'<span>'+nameOf(list.find(p=>p.id===q.id))+'</span><span>'+q.distance+'m</span><span>'+q.elapsed/1000+'s</span><span>'+q.hints+'</span><b>'+q.score+'</b><b>'+alt(q)+'</b>').join('')+
+    '<strong>'+L('合计','Total')+'</strong><span>—</span><span>'+sum('elapsed')/1000+'s</span><span>'+sum('hints')+'</span><b>'+row.points+'</b><b>'+total+'</b></div>'+
+    '<button class="action" id="toRanks">'+L('返回排行榜','Back to board')+'</button>');
+  $('#toRanks').onclick=()=>leaderboard(mode);
+}
 async function leaderboard(mode='campus'){
   if(!hosted)return privateBeta();
   show(T('排行榜'),'<div class="rankTabs">'+['campus','food'].map(k=>'<button data-mode="'+k+'" aria-pressed="'+(k===mode)+'">'+modeName(k)+'</button>').join('')+'</div><div id="standings">'+L('加载中…','Loading…')+'</div>');
   content.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>leaderboard(b.dataset.mode));
   const table=$('#standings');
   try{
-    const [player,{rows}]=await Promise.all([loadProfile(),api('ranks?mode='+mode)]);
+    const [player,{rows,preview,installed}]=await Promise.all([loadProfile(),api('ranks?mode='+mode+'&trials='+(showTrials?'show':'hide'))]);
     if(!table.isConnected)return;
     const best=player.best?.find(x=>x.mode===mode);
     table.innerHTML='<p class="muted">'+L('每人取五题排位赛最高分，展示前 50 名。同分时总用时短者优先。','Top 50 personal bests from five-photo ranked games. Faster total time breaks ties.')+'</p>'+
+      (preview?'<div class="trialOptions">'+(installed?'<label><input type="checkbox" id="simToggle" '+(showTrials?'checked':'')+'>'+L('显示测试角色','Include test players')+'</label><small>'+(showTrials?L('点昵称比较两种评分','Click a test name to compare'):'')+'</small>':'<button id="seedTrials">'+L('载入 8 个模拟玩家的测试成绩','Load results for 8 test players')+'</button>')+'</div>':'')+
       (rows.length?'<div class="rankList"><div class="rankRow headings"><span>#</span><span>'+L('玩家','Player')+'</span><span>'+L('用时','Time')+'</span><span>'+L('得分','Points')+'</span></div>'+
       rows.map((r,i)=>'<div class="rankRow '+(r.mine?'mine':'')+'"><b>'+(i+1)+'</b><strong class="playerName"></strong><span>'+seconds(r.elapsed)+'</span><b>'+r.points+'</b></div>').join('')+'</div>':
       '<div class="empty">'+icon('cup')+L('暂无成绩，来拿下第一名吧！','No scores yet. Claim the first spot!')+'</div>')+
       (best?'<div class="personal">'+L('个人最佳','Personal best')+' <b>'+best.points+'</b> · '+seconds(best.elapsed)+'</div>':'')+
       '<button class="action" id="challenge">'+(player.nickname?L('开始排位赛 · 5 题','Play ranked · 5 photos'):L('注册账号参加排位','Register to play ranked'))+icon('arrow')+'</button>';
-    table.querySelectorAll('.playerName').forEach((el,i)=>el.textContent=rows[i].nickname);
+    table.querySelectorAll('.playerName').forEach((el,i)=>{
+      const r=rows[i];
+      if(!r.sample||!r.trace){el.textContent=r.nickname;return}
+      const btn=document.createElement('button');btn.className='trial';
+      btn.textContent=r.nickname;
+      const badge=document.createElement('small');badge.textContent=L('测试','Test');btn.append(badge);
+      btn.onclick=()=>breakdown(r,mode);el.append(btn);
+    });
+    if($('#simToggle'))$('#simToggle').onchange=e=>{
+      showTrials=e.target.checked;
+      try{localStorage.setItem('geoquest.tests',showTrials?'on':'off')}catch{}
+      leaderboard(mode);
+    };
+    if($('#seedTrials'))$('#seedTrials').onclick=async e=>{
+      e.currentTarget.disabled=true;
+      try{await api('benchmarks',{});showTrials=true;if(table.isConnected)leaderboard(mode)}
+      catch{if(table.isConnected){$('#seedTrials').disabled=false;$('#seedTrials').textContent=L('载入失败，点此重试','Failed. Retry')}}
+    };
     $('#challenge').onclick=()=>player.nickname?ranked(mode):account(mode);
   }catch(e){if(table.isConnected)networkError(e,()=>leaderboard(mode))}
 }
@@ -464,4 +498,23 @@ home();accountLabel();
 if(hosted){
   if(new URLSearchParams(location.search).has('account'))account();
   else loadProfile().catch(()=>{});
+}
+
+// Only the invited preview loads the experimental renderer.
+function previewLabel(){
+  if(!document.body.dataset.preview)return;
+  $('#tourMode small').textContent=L('步行探索 · 实景对照','Walk & compare real photos');
+  $('#tourMode>svg use').setAttribute('href','#i-arrow');
+}
+if(document.body.dataset.preview){
+  const css=document.createElement('link');css.rel='stylesheet';css.href='tour.css?v=5';document.head.append(css);
+  previewLabel();
+  $('#tourMode').onclick=()=>{
+    if(typeof CampusWalk!=='undefined')return CampusWalk.open();
+    const js=document.createElement('script');js.src='tour.js?v=5';
+    $('#tourMode').disabled=true;
+    js.onload=()=>{$('#tourMode').disabled=false;if(screen==='home')CampusWalk.open()};
+    js.onerror=()=>{$('#tourMode').disabled=false;message(T('3D 漫游'),L('无法加载，请重试。','Unable to load. Please retry.'))};
+    document.head.append(js);
+  };
 }

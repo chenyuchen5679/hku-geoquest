@@ -5,7 +5,7 @@ import {runInNewContext} from 'node:vm';
 import {gameApi} from '../server/api.mjs';
 const source=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
 export const data=runInNewContext(source('places.js')+'\n'+source('rules.js')+'\n({campus:PLACES,food:FOOD,grade,chooseFive})');
-export function createApi(clock){
+export function createApi(clock,settings={}){
   const store=new DatabaseSync(':memory:');
   store.exec(source('drizzle/0000_game.sql'));
   const db={
@@ -19,6 +19,6 @@ export function createApi(clock){
       catch(e){store.exec('ROLLBACK');throw e}
     }
   };
-  const api=gameApi({...data,clock});
+  const api=gameApi({...data,clock,...settings});
   return req=>api(req,db);
 }

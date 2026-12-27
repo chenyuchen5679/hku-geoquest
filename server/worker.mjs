@@ -1,5 +1,5 @@
 // Build-time inputs are embedded by build.mjs. Sites is the trusted identity gateway.
-const handleGame=gameApi({campus:PLACES,food:FOOD,grade,chooseFive});
+const handleGame=gameApi({campus:PLACES,food:FOOD,grade,chooseFive,trials:previewMode?benchmarks(PLACES,FOOD,grade):[]});
 const photos=new Set([...PLACES,...FOOD].map(p=>'/assets/photos/'+p.id+'.jpg'));
 export default {
   async fetch(request,env) {
