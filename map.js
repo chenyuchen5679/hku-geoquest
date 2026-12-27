@@ -47,7 +47,7 @@ function gestures(el, {start,drag,zoom,tap}) {
 // Coordinates are in the same north-up metre grid as the survey points.
 // The last two values indicate the minimum display scale and road angle.
 const labels=[
-  [192,112,'C1','station'],[409,227,'A2','station'],
+  [192,112,'C1','station'],[409,227,'A2','station'],[399,226,'A1','station',4.6],
   [312,242.6,'大学街','walkway'],[164,219,'百周年校园','district'],[604,222,'本部校园','district'],
   [344,300,'大学道','road',1.18,7],[278,184,'薄扶林道','road',0,27],
   [720,139,'般咸道','road',0,-10],[548,429,'大学道','road',0,3],
@@ -64,13 +64,20 @@ const landmarks=[
   [202,228,'智华馆',1.25],[648,197,'冯平山楼',1.1],[654,348,'明华综合大楼',1],
   [715,328,'仪礼堂',1.15],[582,254,'钮鲁诗楼',1.3],[645,240,'梁銶琚楼',1.4],
   [487,389,'研究生堂',1.15],[545,100,'孔庆荧楼',1.35],[722,351,'梅堂',1.55],
-  [727,255,'庄月明物理楼',1.65],[648,305,'庄月明文娱中心',1.52],[719,286,'庄月明化学楼',2.1]
+  [327,279,'李国贤堂',2.1],[489,102,'包兆龙楼',1.8],[678,172,'徐展堂楼',2.1],
+  [540,328,'邵逸夫楼',1.6],[574,330,'黄丽松讲堂',2.6],[603,334,'邵仁枚楼',1.8],
+  [478,325,'厉树雄科学馆',2.1],[705,178,'方树泉文娱中心',2.85],[715,205,'太古堂',2.35],
+  [741,212,'邓志昂楼',2.5],[657,410,'柏立基学院',1.8],[749,444,'校长寓所',1.9],
+  [149,172,'访客中心',1.8],[186,278,'百周年花园',1.7],[261,143,'任白楼',1.8],
+  [527,151,'陆佑堂',3.7],[375,249,'黄克竞平台',3.25],[545,381,'Tech Landmark',1.6],
+  [485,408,'赛马会楼',2.35],[110,275,'小花园',2],[700,257,'太古桥',2.9],
+  [727,251,'庄月明物理楼',1.65],[648,306,'庄月明文娱中心',1.52],[750,281,'庄月明化学楼',2.1]
 ];
 // Draw the actual SVG paths on every zoom. A local file uses an image because
 // some browsers block external SVG fragments when launched from the filesystem.
 const mapArt=location.protocol==='file:'
   ? '<image width="850" height="500" href="assets/campus.svg"/>'
-  : '<use href="assets/campus.svg?v=2#campus"/>';
+  : '<use href="assets/campus.svg?v=3#campus"/>';
 const mtr='<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="13" fill="#af2038"/><path stroke="white" stroke-width="2" d="M13 3v20M6 6c0 9 14 5 14 14M20 6c0 9-14 5-14 14"/></svg>';
 const pin = (x,y,truth)=>'<div class="marker '+(truth?'true':'')+'" style="left:'+x+'px;top:'+y+'px"><svg viewBox="0 0 32 42"><path d="M16 40C12 34 2 26 2 16a14 14 0 0 1 28 0c0 10-10 18-14 24Z"/><circle cx="16" cy="16" r="5" style="fill:'+(truth?'white':'#163129')+';stroke:none"/></svg></div>';
 class CampusMap {
