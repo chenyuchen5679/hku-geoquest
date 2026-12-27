@@ -1,0 +1,99 @@
+.brand{letter-spacing:-.035em;font-size:clamp(18px,1.6vw,26px)}
+nav{gap:10px}
+#ranks,#account,#atlas,.language{display:flex;align-items:center;gap:7px;border-radius:30px;padding:0 13px;font-size:.92rem;height:41px;white-space:nowrap;border:1px solid #ffffff3d}
+#account{background:#ffdd62;color:#15352b;border:0}
+#account:hover{background:#ffe88c}
+#account span{max-width:8em;overflow:hidden;text-overflow:ellipsis}
+nav svg,.language svg{height:19px;width:19px}
+#ranks svg{color:var(--sun)}
+.language{position:relative;padding:0 0 0 12px;border:0}
+.language select{color:inherit;font:inherit;cursor:pointer;background:transparent;border:none;font-weight:600;padding:0 6px 0 0;height:100%}
+.language option{color:#122d25;background:#fff}
+.language:focus-within{outline:2px solid var(--sun)}
+#tourMode{background:#e2e7deef;border:1px solid #f4fff9;box-shadow:none;color:#3e564e}
+#tourMode img{filter:saturate(.45)}
+#tourMode svg{background:#c2d1c7;color:#435e54}
+#tourMode:hover{transform:none;background:#e6ece4}
+#tourMode:hover img{transform:none}
+.clock,.hint-actions{display:flex;align-items:center;gap:8px}
+.clock{font-variant-numeric:tabular-nums}
+#matchType{display:inline-flex;position:absolute;color:#fff;top:18px;left:var(--edge);border-radius:24px;font-weight:650;padding:6px 14px;background:#112c22cc;font-size:.86rem}
+#more{border-radius:24px;padding:0 14px;height:44px;background:var(--sun);color:var(--ink);font-size:.92rem}
+.bill,.personal{font-weight:600;color:#22654c;font-size:.86rem;line-height:1.6}
+.credits{font-size:.8rem;color:var(--muted);overflow-wrap:anywhere;margin:8px 0 16px}
+summary{cursor:pointer}
+#got,#profile .action,#challenge,#stay,.signin{margin-top:18px}
+#stay{margin-top:0}
+#content>p+.actions{margin-top:20px}
+.signin,.logout{display:flex;justify-content:center;align-items:center;text-decoration:none}
+.logout{margin:16px auto 0;font-size:.88rem;color:var(--muted)}
+#profile label{display:block;font-weight:700}
+#nick{font:inherit;border:1px solid #bdcfc4;border-radius:12px;padding:10px 12px;display:block;width:100%;margin-top:7px}
+#nick:focus{outline:2px solid var(--teal)}
+#profile .footnote{margin:6px 0 12px}
+.error{color:#b34220;font-size:.87rem}
+.bests,.rankTabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.bests>div{padding:14px;background:#e5f0e8;color:#33604d;border-radius:14px;font-size:.87rem}
+.bests strong{display:block;font-size:1.6rem;color:var(--forest)}
+.rankTabs{background:#e7eee9;border-radius:15px;padding:4px}
+.rankTabs button{height:40px;border-radius:12px}
+.rankTabs [aria-pressed=true]{background:var(--forest);color:#fff}
+.rankList{margin:14px 0;max-height:40dvh;overflow:auto;font-variant-numeric:tabular-nums}
+.rankRow{display:grid;grid-template-columns:2em 1fr 5em 4em;align-items:center;gap:5px;padding:11px 8px;border-bottom:1px solid #e1e9e0;font-size:.95rem}
+.rankRow strong{min-width:0;overflow-wrap:anywhere}
+.rankRow>*:nth-child(n+3){text-align:right}
+.rankRow.headings{font-size:.84rem;color:var(--muted);position:sticky;top:0;background:var(--paper)}
+.rankRow.mine{background:#e0f3e8;color:#08513f;border-radius:9px}
+.empty{text-align:center;font-weight:650;padding:24px 0 10px}
+.empty svg{display:block;width:44px;height:44px;margin:0 auto 14px;color:#ce9020}
+:lang(en) .mode{white-space:normal}
+:lang(en) .mode b{line-height:1.2;margin-bottom:4px}
+:lang(en) .welcome h2{letter-spacing:-.06em;line-height:1.01}
+:lang(en) h1{letter-spacing:-.025em}
+:lang(en) .levels th{font-size:.78rem}
+:lang(zh-Hant) body{font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Microsoft JhengHei",sans-serif}
+body[data-screen=quiz] .status{position:static;transform:none}
+@media(max-width:1110px){
+  #bars,.unit,#returnHome span{display:none}
+  nav{gap:4px}
+  #atlas,#help,#ranks,#account,#returnHome,.language{width:38px;height:38px;justify-content:center;padding:0;border:0}
+  #atlas span,#ranks span,#account span{display:none}
+  .language select{opacity:0;position:absolute;inset:0;width:100%}
+  .status{gap:12px}
+}
+@media(max-width:740px){
+  .brand{gap:5px;font-size:17px}
+  nav{gap:2px}
+  #atlas,#help,#ranks,#account,#returnHome,.language{width:34px;height:34px}
+  header{padding:0 10px}
+  #matchType{top:12px;font-size:.76rem;padding:5px 10px;left:12px}
+  #credit{left:95px;max-width:42%}
+  #credit span{font-size:11px}
+  body[data-screen=quiz] .brand div{display:none}
+  .clock,.status{gap:6px}
+  .clock{font-size:.93rem}
+  #more{font-size:.85rem;height:38px;padding:0 11px}
+  .question:has(#more:not([hidden])){display:flex;flex-wrap:wrap;gap:6px 12px}
+  .question:has(#more:not([hidden])) h1{display:none}
+  #clue{max-height:25dvh;overflow:auto}
+  :lang(en) h1{font-size:clamp(1rem,4.5vw,1.35rem)}
+  .rankRow{font-size:.86rem}
+  :lang(en) .mode b{font-size:20px}
+  :lang(en) .mode small{line-height:1.1}
+  :lang(en) .mode span{line-height:1}
+  :lang(en) .location{font-size:11px;letter-spacing:0}
+}
+@media(max-width:365px){
+  .brand{font-size:15px}
+  .brand img{height:26px}
+  #atlas,#help,#ranks,#account,.language{width:30px;height:30px}
+  header{padding:0 6px}
+  .status .round svg{display:none}
+  .clock{font-size:.85rem;gap:2px}
+}
+@media(max-height:530px) and (orientation:landscape){
+  .question h1{font-size:1.18rem}
+  #clue{max-height:28vh;overflow:auto}
+  #matchType{top:9px;left:8px}
+  #credit{display:none}
+}

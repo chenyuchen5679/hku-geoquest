@@ -812,7 +812,7 @@ const FOOD = [
     },
     "menu": "https://catering.hku.hk/en/eateries/cymr/",
     "group": "餐厅",
-    "dish": "叉烧饭 · 文化中心的烧味档",
+    "dish": "叉烧饭",
     "site": "庄月明文娱中心",
     "real": true,
     "restricted": false
@@ -835,7 +835,7 @@ const FOOD = [
     },
     "menu": "https://catering.hku.hk/en/eateries/UR/",
     "group": "餐厅",
-    "dish": "烧鸭 · 靠近 A2 的平台饭堂",
+    "dish": "烧鸭",
     "site": "黄克竞楼",
     "real": true,
     "restricted": false
@@ -858,7 +858,7 @@ const FOOD = [
     },
     "menu": "https://catering.hku.hk/en/eateries/COBG02/",
     "group": "咖啡饮品",
-    "dish": "珍珠奶茶 · 台式饮品和热食",
+    "dish": "珍珠奶茶",
     "site": "综合大楼",
     "real": false,
     "restricted": false
@@ -881,7 +881,7 @@ const FOOD = [
     },
     "menu": "https://catering.hku.hk/en/eateries/COBG03/",
     "group": "咖啡饮品",
-    "dish": "冰咖啡 · 认认杯子上的标志",
+    "dish": "冰咖啡",
     "site": "综合大楼",
     "real": false,
     "restricted": false
@@ -904,7 +904,7 @@ const FOOD = [
     },
     "menu": "https://catering.hku.hk/en/eateries/mlc/",
     "group": "咖啡饮品",
-    "dish": "牛角包 · 旧翼的烘焙咖啡店",
+    "dish": "牛角包",
     "site": "图书馆总馆旧翼",
     "real": false,
     "restricted": false
@@ -927,7 +927,7 @@ const FOOD = [
     },
     "menu": "https://catering.hku.hk/en/eateries/cymc/",
     "group": "咖啡饮品",
-    "dish": "冰拿铁 · 店名里有三个数字",
+    "dish": "冰拿铁",
     "site": "庄月明文娱中心",
     "real": false,
     "restricted": false
@@ -950,7 +950,7 @@ const FOOD = [
     },
     "menu": "https://catering.hku.hk/en/eateries/CCOutletB/",
     "group": "餐厅",
-    "dish": "汤米线 · 名字里有「三哥」",
+    "dish": "汤米线",
     "site": "赛马会教学楼",
     "real": false,
     "restricted": false
@@ -973,7 +973,7 @@ const FOOD = [
     },
     "menu": "https://catering.hku.hk/en/eateries/FSCACR/",
     "group": "餐厅",
-    "dish": "麻辣烫 · 也能自选称重中菜",
+    "dish": "麻辣烫",
     "site": "方树泉文娱中心",
     "real": false,
     "restricted": false
@@ -996,7 +996,7 @@ const FOOD = [
     },
     "menu": "https://catering.hku.hk/en/eateries/CCOutletC/",
     "group": "餐厅",
-    "dish": "鸡饭 · 东南亚风味档",
+    "dish": "鸡饭",
     "site": "逸夫教学楼",
     "real": false,
     "restricted": false
@@ -1019,7 +1019,7 @@ const FOOD = [
     },
     "menu": "https://catering.hku.hk/en/eateries/CCOutletA/",
     "group": "轻食",
-    "dish": "西式甜点 · 线上下单取餐",
+    "dish": "西式甜点",
     "site": "赛马会教学楼",
     "real": false,
     "restricted": false
@@ -1042,7 +1042,7 @@ const FOOD = [
     },
     "menu": "https://catering.hku.hk/en/eateries/hkdaily/",
     "group": "咖啡饮品",
-    "dish": "港式奶茶 · 与剧场同楼的冰室",
+    "dish": "港式奶茶",
     "site": "庄月明文娱中心",
     "real": false,
     "restricted": false
@@ -1065,7 +1065,7 @@ const FOOD = [
     },
     "menu": "https://catering.hku.hk/en/eateries/COII/",
     "group": "轻食",
-    "dish": "长面包三文治 · 可选馅料的连锁店",
+    "dish": "长面包三文治",
     "site": "邵逸夫平台",
     "real": false,
     "restricted": false
@@ -1088,7 +1088,7 @@ const FOOD = [
     },
     "menu": "https://catering.hku.hk/en/eateries/COIII/",
     "group": "轻食",
-    "dish": "三文治 · 也卖便当的露天小食亭",
+    "dish": "三文治",
     "site": "邵逸夫平台",
     "real": false,
     "restricted": false
@@ -1111,7 +1111,7 @@ const FOOD = [
     },
     "menu": "https://catering.hku.hk/en/eateries/halalcorner/",
     "group": "餐厅",
-    "dish": "烤肉夹饼 · 店名以 27 开头",
+    "dish": "烤肉夹饼",
     "site": "方树泉文娱中心",
     "real": false,
     "restricted": false
@@ -1134,7 +1134,7 @@ const FOOD = [
     },
     "menu": "https://catering.hku.hk/en/eateries/COBG01/",
     "group": "餐厅",
-    "dish": "炸鸡 · 韩式热食小店",
+    "dish": "炸鸡",
     "site": "综合大楼",
     "real": false,
     "restricted": false
@@ -1157,7 +1157,7 @@ const FOOD = [
     },
     "menu": "https://catering.hku.hk/en/eateries/COBG05/",
     "group": "自助",
-    "dish": "日式饭团 · 两个相邻铺位的售卖区",
+    "dish": "日式饭团",
     "site": "综合大楼",
     "real": false,
     "restricted": false
@@ -1180,7 +1180,7 @@ const FOOD = [
     },
     "menu": "https://catering.hku.hk/en/eateries/CCOutletD/",
     "group": "咖啡饮品",
-    "dish": "鲜榨果汁 · 也卖中式素食",
+    "dish": "鲜榨果汁",
     "site": "逸夫教学楼",
     "real": false,
     "restricted": false
@@ -1203,7 +1203,7 @@ const FOOD = [
     },
     "menu": "https://catering.hku.hk/en/eateries/CYMGF/",
     "group": "自助",
-    "dish": "日式热便当 · 文娱中心的售卖区",
+    "dish": "日式热便当",
     "site": "庄月明文娱中心",
     "real": false,
     "restricted": false
@@ -1226,7 +1226,7 @@ const FOOD = [
     },
     "menu": "https://catering.hku.hk/en/eateries/bridge/",
     "group": "限定",
-    "dish": "咖啡配酥点 · 教职员餐厅",
+    "dish": "咖啡配酥点",
     "site": "赛马会教学楼",
     "real": false,
     "restricted": true
@@ -1249,7 +1249,7 @@ const FOOD = [
     },
     "menu": "https://catering.hku.hk/en/eateries/SCR/",
     "group": "限定",
-    "dish": "虾饺 · 会员会所的中餐厅",
+    "dish": "虾饺",
     "site": "梁銶琚楼",
     "real": false,
     "restricted": true
@@ -1272,7 +1272,7 @@ const FOOD = [
     },
     "menu": "https://catering.hku.hk/en/eateries/SCR/",
     "group": "限定",
-    "dish": "咖啡 · 以年份命名的会所咖啡厅",
+    "dish": "咖啡",
     "site": "梁銶琚楼",
     "real": false,
     "restricted": true

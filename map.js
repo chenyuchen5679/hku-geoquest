@@ -4,6 +4,7 @@ const icon = name => '<svg aria-hidden="true"><use href="#i-'+name+'"/></svg>';
 const clamp = (x,a,b) => Math.min(Math.max(x,a),b);
 const $ = s => document.querySelector(s);
 function button(id,label,symbol) {
+  label=T(label);
   return '<button class="'+id+'" aria-label="'+label+'" title="'+label+'">'+icon(symbol)+'</button>';
 }
 
@@ -123,11 +124,19 @@ class CampusMap {
       } else return;
       e.preventDefault();
     };
+    this.localize();
     this.obs=new ResizeObserver(()=>{
       if(this.street && this.fitted)this.fitStreet();
       this.draw();
     });
     this.obs.observe(root);this.reset();
+  }
+  localize(){
+    this.view.setAttribute('aria-label',T('校园地图，方向键移动标记，加减键缩放'));
+    for(const [el,key] of [[this.home,'重置地图'],[this.plus,'放大地图'],[this.minus,'缩小地图']]){
+      el.title=T(key);el.setAttribute('aria-label',T(key));
+    }
+    if(this.shortcut)this.shortcut.innerHTML=icon('map')+T(this.street?'全校地图':'大学街详图');
   }
   useStreet(on){
     this.street=on;
@@ -135,7 +144,7 @@ class CampusMap {
     this.root.closest('.panel')?.classList.toggle('street-mode',on);
     if(this.shortcut){
       this.shortcut.setAttribute('aria-pressed',String(on));
-      this.shortcut.innerHTML=icon('map')+(on?'全校地图':'大学街详图');
+      this.shortcut.innerHTML=icon('map')+T(on?'全校地图':'大学街详图');
     }
   }
   fitStreet(){
@@ -184,12 +193,13 @@ class CampusMap {
     for(const point of [this.truth,this.pick])if(point)block(px(point.x),py(point.y)-18,16,21);
     let mark='';
     const add=(x,y,name,type,angle=0)=>{
+      name=T(name);
       const stop=type==='stop', station=type==='station';
       const l=Math.round(px(x))+(station?11:0);
       const t=Math.round(py(y))-(type==='walkway'?23:0);
 
       const size=type==='district'?(small?14:16):small?13:14;
-      const rx=stop?11:station?21:Math.ceil(name.length*size/2)+2;
+      const rx=stop?11:station?21:Math.ceil(name.length*size*(lang==='en'?.30:.50))+2;
       const ry=stop?11:10+Math.abs(Math.sin(angle*Math.PI/180))*rx;
       if(l<rx-2||t<ry||l>w-rx+2||t>h-ry-4||!clear(l,t,rx,ry))return;
       block(l,t,rx,ry);

@@ -6,3 +6,5 @@
 .openai/
 node_modules/
 mobile-test.html
+
+dist/
